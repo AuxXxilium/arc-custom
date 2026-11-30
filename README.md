@@ -16,6 +16,8 @@ sensors, the GPU. These builds add that support back.
 - ✅ **Intel** - any modern CPU → use `epyc7002`
 - ✅ **AMD** - any modern CPU → use `epyc7002`
 - ✅ **Hybrid CPUs** - P-cores and E-cores handled properly, see [below](#-hybrid-cpus-p-cores--e-cores)
+- ⚠️ **More than 64 CPU threads** - works, but the kernel uses 64 (128 on
+  `epyc7003` and `epyc7003ntb`), see [Limits](#-known-limits)
 
 > 💡 **Don't let the name fool you.** `epyc7002` is **not** AMD-only and has
 > nothing to do with owning an EPYC server. It's Synology's name for their
@@ -28,21 +30,26 @@ sensors, the GPU. These builds add that support back.
 - ✅ **Intel Arc A-series** - A310, A380, A580, A750, A770
 - ✅ **AMD Radeon RX 6000** - the full line, 6400 through 6900
 - ✅ **AMD Radeon RX 7000** - 7600 through 7900
-- ✅ **AMD integrated** - Ryzen APUs, including Ryzen AI 300
+- ✅ **AMD integrated** - Ryzen APUs up to Ryzen 7040 / 8040
+- 🧪 **AMD Ryzen AI 300** (Strix Point) - untested
 - 🧪 **Intel Arrow Lake** (Core Ultra 200S/H/U) - untested
 - ❌ **Intel Arc B-series**, Lunar Lake, Panther Lake
+- ❌ **AMD Radeon RX 9000**, Strix Halo, Krackan Point
 - ➖ **NVIDIA** - not in this kernel; use the **DSM Nvidia Driver Package** instead
+- ❌ **Monitor output** - transcoding only, see [Graphics](#-graphics)
 
 ### 🌐 Network
 
 - ✅ **Realtek 2.5G** - RTL8125
 - ✅ **Realtek 5G** - RTL8126
 - ✅ **Realtek 10G** - RTL8127
-- ✅ **Realtek gigabit** - RTL8168, RTL8169, RTL8152
-- ✅ **Realtek USB** - RTL8152
-- ✅ **Intel** - 2.5G (igc), gigabit (e1000e, igb), 10G/40G (ixgbe, i40e, ice)
-- ✅ **Aquantia / Marvell 10G** - aqtion
-- ✅ **Server cards** - Mellanox, Broadcom, Solarflare, QLogic
+- ✅ **Realtek gigabit** - RTL8111/8168, RTL8169
+- ✅ **Realtek USB** - RTL8152 (100M), RTL8153 (1G), RTL8156 (2.5G), RTL8157 (5G)
+- ✅ **Intel** - gigabit (e1000e, igb), 2.5G (igc), 10G (ixgbe), 10G–40G (i40e), up to 100G (ice)
+- ✅ **Aquantia / Marvell 10G** - atlantic (AQtion)
+- ✅ **Tehuti / Marvell 10G** - tn40xx, tehuti
+- ✅ **Other USB adapters** - ASIX AX88179 (1G), Aquantia AQC111 (5G) and more
+- ✅ **Server cards** - Mellanox (mlx4, mlx5), Broadcom (tg3, bnx2x, bnxt), Solarflare (sfc), QLogic (qede, qlcnic)
 
 ### 💾 Storage
 
@@ -62,11 +69,13 @@ sensors, the GPU. These builds add that support back.
 
 ### 🔌 Other
 
-- ✅ **Coral Edge TPU** - USB stick and PCIe/M.2 (Frigate etc.)
-- ✅ **Sensors** - CPU temperature and fans, Intel and AMD
-- ✅ **USB** - USB 3 (xHCI), serial adapters, audio
+- ✅ **Coral Edge TPU** - PCIe/M.2 cards (apex driver) and the USB stick (Frigate etc.)
+- ✅ **Sensors** - CPU temperature (Intel, AMD), mainboard fan and voltage chips
+  (Nuvoton, ITE IT5571, Fintek, Winbond)
+- ✅ **USB** - USB 3 (xHCI), USB serial adapters, USB audio
+- ✅ **Audio** - onboard HD Audio
 - 🧪 **Thunderbolt / USB4** - driver included, see [below](#-thunderbolt--usb4)
-- ✅ **Filesystems** - BTRFS, exFAT, NTFS
+- ✅ **Filesystems** - Btrfs, exFAT, NTFS (read-only)
 
 ---
 
@@ -76,6 +85,19 @@ sensors, the GPU. These builds add that support back.
 
 **Hardware transcoding.** Plex, Jellyfin, Emby and Video Station hand video
 conversion to the GPU instead of grinding the CPU. That's the reason to care.
+
+Every build carries the same graphics drivers, backported from newer Linux
+(`i915` for Intel, `amdgpu` for AMD), whichever platform you run.
+
+### 🚫 What you don't get
+
+**A picture on a monitor.** These builds are deliberately *headless* - the
+display half of the driver is left out. Plug a monitor into your card and
+you'll get nothing.
+
+This is not a bug and won't be "fixed". A NAS is a box on a shelf you reach
+over the network; leaving the display code out keeps the driver smaller and
+the build simpler. Use the DSM web interface.
 
 ### 🔵 Intel
 
@@ -102,8 +124,21 @@ conversion to the GPU instead of grinding the CPU. That's the reason to care.
 | RDNA - RX 5000 | 5500, 5600, 5700 | ✅ |
 | RDNA 2 - RX 6000 | 6400, 6500, 6600, 6700, 6800, 6900 | ✅ |
 | RDNA 3 - RX 7000 | 7600, 7700, 7800, 7900 | ✅ |
-| Integrated Radeon | Ryzen APUs, incl. Ryzen AI 300 | ✅ |
+| Integrated Radeon | Ryzen APUs up to Ryzen 7040 / 8040 | ✅ |
+| Strix Point, Gorgon Point | Ryzen AI 300 (Radeon 880M / 890M), Ryzen AI 9 465 – 475 | 🧪 |
+| Strix Halo, Krackan Point | Ryzen AI Max 300, Ryzen AI 330 / 350 | ❌ |
+| RDNA 4 - RX 9000 | 9060, 9070 | ❌ |
 | Pre-2013 cards | Southern / Sea Islands | ➖ not enabled |
+
+The whole RX 6000 line works, including the 6400/6500/6600/6700 cards that
+were missing until recently. RX 7000 and newer are handled by asking the card
+what it is, but that is not automatic support: the card reports the version
+of every block inside it, and the driver has to know each one. A single
+unknown block, such as the security processor or the power manager, stops it
+before the GPU is used at all.
+
+> 🧪 **Strix Point / Gorgon Point** - added recently, never yet run on real
+> hardware. If you have one, reports are genuinely useful.
 
 ### 🟢 NVIDIA
 
@@ -116,6 +151,28 @@ the Intel and AMD drivers are. Install it and your card is picked up there.
 
 > 💡 So: 🔵 Intel and 🔴 AMD → handled by this kernel, nothing to install.
 > 🟢 NVIDIA → install the DSM Nvidia Driver Package.
+
+---
+
+## 📦 Which build do I download?
+
+| Your machine | Build | DSM |
+|---|---|---|
+| 🌟 **Anything self-built, Intel or AMD** | **`epyc7002`** | 7.2, 7.3, 7.4 |
+| Intel Gemini Lake mini-PC | `geminilakenk` | 7.3, 7.4 |
+| AMD embedded board (Ryzen V1000) | `v1000nk` | 7.3, 7.4 |
+| AMD embedded board (Ryzen R1000) | `r1000nk` | 7.3, 7.4 |
+| A model on Synology's `epyc7003` platform | `epyc7003` | 7.4 |
+| A model on Synology's `icelaked` platform | `icelaked` | 7.4 |
+| 🧪 PAS7700 (DSM Enterprise 1.0.1) | `epyc7003ntb` | 7.4 |
+
+**Unsure? Pick `epyc7002`.** It is Synology's generic x86 image and fits
+almost every self-built machine. With Arc you don't pick at all: it uses the
+build for the platform of the model you chose.
+
+**PAS7700** (`epyc7003ntb`) is beta: one controller only, no NTB cache
+protection. Choose the kernel before installing DSM - switching between the
+official and the custom kernel afterwards is not supported.
 
 ---
 
@@ -165,6 +222,22 @@ efficient ones. It's automatic - nothing to configure.
   the Ryzen AI 300 series.
 - ➖ **Everything else** - CPUs with only one kind of core are completely
   unaffected.
+
+---
+
+## ⚠️ Known limits
+
+- 🖥️ **No display output** - transcoding only, by design
+- 🛑 **Nothing past Meteor Lake on Intel** - structural, not fixable
+- ➖ **No NVIDIA in the kernel** - use the DSM Nvidia Driver Package instead
+- 🔢 **64 CPU threads max** (128 on `epyc7003` and `epyc7003ntb`) - more cores
+  still work, but DSM's own components are built for that kernel layout and
+  crash against a larger one. 64 is the safe ceiling on the other builds.
+- 📁 **NTFS is read-only** - copy from an NTFS disk, but format disks you want
+  to write to as exFAT or Btrfs
+- 🧪 **PAS7700** - beta, single controller, no NTB
+- 🧪 **Unofficial** - not from Synology, not supported by them. Back up before
+  flashing. Your risk.
 
 ---
 
