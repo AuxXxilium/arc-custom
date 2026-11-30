@@ -16,8 +16,8 @@ sensors, the GPU. These builds add that support back.
 - ✅ **Intel** - any modern CPU → use `epyc7002`
 - ✅ **AMD** - any modern CPU → use `epyc7002`
 - ✅ **Hybrid CPUs** - P-cores and E-cores handled properly, see [below](#-hybrid-cpus-p-cores--e-cores)
-- ⚠️ **More than 64 CPU threads** - works, but the kernel uses 64 (128 on
-  `epyc7003` and `epyc7003ntb`), see [Limits](#-known-limits)
+- ⚠️ **Many CPU threads** - each build uses as many as Synology's kernel for
+  that platform: 24 on `epyc7002`, see [the table](#-which-build-do-i-download)
 
 > 💡 **Don't let the name fool you.** `epyc7002` is **not** AMD-only and has
 > nothing to do with owning an EPYC server. It's Synology's name for their
@@ -156,15 +156,19 @@ the Intel and AMD drivers are. Install it and your card is picked up there.
 
 ## 📦 Which build do I download?
 
-| Your machine | Build | DSM |
-|---|---|---|
-| 🌟 **Anything self-built, Intel or AMD** | **`epyc7002`** | 7.2, 7.3, 7.4 |
-| Intel Gemini Lake mini-PC | `geminilakenk` | 7.3, 7.4 |
-| AMD embedded board (Ryzen V1000) | `v1000nk` | 7.3, 7.4 |
-| AMD embedded board (Ryzen R1000) | `r1000nk` | 7.3, 7.4 |
-| A model on Synology's `epyc7003` platform | `epyc7003` | 7.4 |
-| A model on Synology's `icelaked` platform | `icelaked` | 7.4 |
-| 🧪 PAS7700 (DSM Enterprise 1.0.1) | `epyc7003ntb` | 7.4 |
+| Your machine | Build | DSM | CPU threads |
+|---|---|---|---|
+| 🌟 **Anything self-built, Intel or AMD** | **`epyc7002`** | 7.2, 7.3, 7.4 | 24 |
+| Intel Gemini Lake mini-PC | `geminilakenk` | 7.3, 7.4 | 8 |
+| AMD embedded board (Ryzen V1000) | `v1000nk` | 7.3, 7.4 | 16 |
+| AMD embedded board (Ryzen R1000) | `r1000nk` | 7.3, 7.4 | 16 |
+| A model on Synology's `epyc7003` platform | `epyc7003` | 7.4 | 128 |
+| A model on Synology's `icelaked` platform | `icelaked` | 7.4 | 24 |
+| 🧪 PAS7700 (DSM Enterprise 1.0.1) | `epyc7003ntb` | 7.4 | 128 |
+
+The thread count is Synology's own for each platform, so DSM's prebuilt
+modules run against the kernel they were built for. More cores than that
+still work; the kernel just uses that many.
 
 **Unsure? Pick `epyc7002`.** It is Synology's generic x86 image and fits
 almost every self-built machine. With Arc you don't pick at all: it uses the
@@ -230,9 +234,9 @@ efficient ones. It's automatic - nothing to configure.
 - 🖥️ **No display output** - transcoding only, by design
 - 🛑 **Nothing past Meteor Lake on Intel** - structural, not fixable
 - ➖ **No NVIDIA in the kernel** - use the DSM Nvidia Driver Package instead
-- 🔢 **64 CPU threads max** (128 on `epyc7003` and `epyc7003ntb`) - more cores
-  still work, but DSM's own components are built for that kernel layout and
-  crash against a larger one. 64 is the safe ceiling on the other builds.
+- 🔢 **CPU threads as Synology set them** - 8 to 128 depending on the
+  platform (see [the table](#-which-build-do-i-download)). More cores still
+  work, the kernel just uses that many.
 - 📁 **NTFS is read-only** - copy from an NTFS disk, but format disks you want
   to write to as exFAT or Btrfs
 - 🧪 **PAS7700** - beta, single controller, no NTB
