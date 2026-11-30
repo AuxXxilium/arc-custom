@@ -174,9 +174,12 @@ still work; the kernel just uses that many.
 almost every self-built machine. With Arc you don't pick at all: it uses the
 build for the platform of the model you chose.
 
-**PAS7700** (`epyc7003ntb`) is beta: one controller only, no NTB cache
-protection. Choose the kernel before installing DSM - switching between the
-official and the custom kernel afterwards is not supported.
+**PAS7700** (`epyc7003ntb`) is beta. A real PAS7700 is two controllers in
+one chassis that take over for each other and mirror their write cache over
+an NTB link. Here it runs on one machine, which DSM sees as both controllers:
+the dual pool (Controller A and B) works, but there is no failover and no
+mirrored cache. Choose the kernel before installing DSM - switching between
+the official and the custom kernel afterwards is not supported.
 
 ---
 
@@ -239,7 +242,7 @@ efficient ones. It's automatic - nothing to configure.
   work, the kernel just uses that many.
 - 📁 **NTFS is read-only** - copy from an NTFS disk, but format disks you want
   to write to as exFAT or Btrfs
-- 🧪 **PAS7700** - beta, single controller, no NTB
+- 🧪 **PAS7700** - beta, one machine as both controllers: no failover, no NTB cache mirroring
 - 🧪 **Unofficial** - not from Synology, not supported by them. Back up before
   flashing. Your risk.
 
