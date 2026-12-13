@@ -5,7 +5,12 @@ DSM on your own machine and much of it is invisible: the network card, the
 sensors, the GPU. These builds add that support back.
 
 > 🔒 **Kernel 5.10.55** - the version DSM 7.x requires. Not a choice: DSM's own
-> drivers are compiled against it and won't load against anything else.
+> drivers are compiled against it and won't load against anything else. The
+> graphics drivers on top of it come from Linux 6.18.
+
+**How you get it:** in Arc, choose the kernel under **Kernel** on the Model
+step (Synology's official one or this custom one) and build the loader again.
+Arx always uses the custom kernel.
 
 ---
 
@@ -26,15 +31,15 @@ sensors, the GPU. These builds add that support back.
 
 ### 🎮 Graphics
 
-- ✅ **Intel** integrated, up to Meteor Lake (6th–14th gen, Core Ultra 1)
+- ✅ **Intel** integrated, 6th gen up to Core Ultra 300 (Lunar, Panther and Wildcat Lake;
+  the newest not all tested yet, see [Intel](#-intel))
 - ✅ **Intel Arc A-series** - A310, A380, A580, A750, A770
+- 🧪 **Intel Arc B-series** - B570, B580
 - ✅ **AMD Radeon RX 6000** - the full line, 6400 through 6900
 - ✅ **AMD Radeon RX 7000** - 7600 through 7900
+- 🧪 **AMD Radeon RX 9000** - 9060, 9070
 - ✅ **AMD integrated** - Ryzen APUs up to Ryzen 7040 / 8040
-- 🧪 **AMD Ryzen AI 300** (Strix Point) - untested
-- 🧪 **Intel Arrow Lake** (Core Ultra 200S/H/U) - untested
-- ❌ **Intel Arc B-series**, Lunar Lake, Panther Lake
-- ❌ **AMD Radeon RX 9000**, Strix Halo, Krackan Point
+- 🧪 **AMD Ryzen AI 300** (Radeon 800M) - untested
 - ➖ **NVIDIA** - not in this kernel; use the **DSM Nvidia Driver Package** instead
 - ❌ **Monitor output** - transcoding only, see [Graphics](#-graphics)
 
@@ -46,7 +51,7 @@ sensors, the GPU. These builds add that support back.
 - ✅ **Realtek gigabit** - RTL8111/8168, RTL8169
 - ✅ **Realtek USB** - RTL8152 (100M), RTL8153 (1G), RTL8156 (2.5G), RTL8157 (5G)
 - ✅ **Intel** - gigabit (e1000e, igb), 2.5G (igc), 10G (ixgbe), 10G–40G (i40e), up to 100G (ice)
-- ✅ **Aquantia / Marvell 10G** - atlantic (AQtion)
+- ✅ **Aquantia / Marvell 10G** - atlantic (AQtion), Marvell's own driver 2.5.12, with Wake-on-LAN on the AQC113 family too
 - ✅ **Tehuti / Marvell 10G** - tn40xx, tehuti
 - ✅ **Other USB adapters** - ASIX AX88179 (1G), Aquantia AQC111 (5G) and more
 - ✅ **Server cards** - Mellanox (mlx4, mlx5), Broadcom (tg3, bnx2x, bnxt), Solarflare (sfc), QLogic (qede, qlcnic)
@@ -74,6 +79,7 @@ sensors, the GPU. These builds add that support back.
   (Nuvoton, ITE IT5571, Fintek, Winbond)
 - ✅ **USB** - USB 3 (xHCI), USB serial adapters, USB audio
 - ✅ **Audio** - onboard HD Audio
+- ✅ **Power button** - Intel laptops, mini PCs and tablets (Intel HID, virtual buttons, the chipsets' GPIO controllers)
 - 🧪 **Thunderbolt / USB4** - driver included, see [below](#-thunderbolt--usb4)
 - ✅ **Filesystems** - Btrfs, exFAT, NTFS (read-only)
 
@@ -86,8 +92,16 @@ sensors, the GPU. These builds add that support back.
 **Hardware transcoding.** Plex, Jellyfin, Emby and Video Station hand video
 conversion to the GPU instead of grinding the CPU. That's the reason to care.
 
-Every build carries the same graphics drivers, backported from newer Linux
-(`i915` for Intel, `amdgpu` for AMD), whichever platform you run.
+Every build carries the same graphics drivers, backported from Linux 6.18:
+`i915` and `xe` for Intel and `amdgpu` for AMD, on one graphics core from
+6.18, whichever platform you run.
+
+**Official or custom kernel?** The newest GPUs need this kernel. Synology's
+official kernel keeps the older 6.5 backport of `i915` and `amdgpu` that Arc's
+modules bring for it: Intel up to Core Ultra 200 (Arrow Lake) and the Arc
+A-series, AMD up to RX 7000 (RDNA 3). Everything newer in the tables below,
+Lunar Lake, Panther Lake, Wildcat Lake, Arc B-series, RX 9000 and Ryzen AI 300,
+runs only on the custom kernel.
 
 ### 🚫 What you don't get
 
@@ -108,13 +122,16 @@ the build simpler. Use the DSM web interface.
 | Meteor Lake | Core Ultra series 1 | ✅ |
 | Arc A-series | A310, A380, A580, A750, A770 | ✅ |
 | Arrow Lake | Core Ultra 200S, 200H, 200U | 🧪 |
-| Lunar Lake, Panther Lake | Core Ultra 200V, series 3 | ❌ |
-| Arc B-series | B570, B580 | ❌ |
+| Lunar Lake | Core Ultra 200V | 🧪 `xe` |
+| Panther Lake | Core Ultra 300 | 🧪 `xe` |
+| Wildcat Lake | Core Ultra 300, Core 3 304 | ✅ `xe` |
+| Arc B-series | B570, B580 | 🧪 `xe` |
 
-> 🛑 **Meteor Lake is a hard ceiling** (Arrow Lake shares its graphics). Everything newer needs a different
-> driver (`xe`) that cannot work on a 5.10 kernel. This isn't waiting on
-> someone finding the time - it's structural. Buying hardware for this?
-> Stop at 14th gen or Arc A-series.
+> 💡 **`xe` is new.** Lunar Lake, Panther Lake, Wildcat Lake and the Arc
+> B-series run on Intel's newer `xe` driver, which the custom kernel brings
+> beside `i915`. Tested on a Core 3 304 (Wildcat Lake); the others are not
+> yet tested on real hardware. Like `i915` here, it is for video and compute,
+> without display output.
 
 ### 🔴 AMD
 
@@ -125,9 +142,8 @@ the build simpler. Use the DSM web interface.
 | RDNA 2 - RX 6000 | 6400, 6500, 6600, 6700, 6800, 6900 | ✅ |
 | RDNA 3 - RX 7000 | 7600, 7700, 7800, 7900 | ✅ |
 | Integrated Radeon | Ryzen APUs up to Ryzen 7040 / 8040 | ✅ |
-| Strix Point, Gorgon Point | Ryzen AI 300 (Radeon 880M / 890M), Ryzen AI 9 465 – 475 | 🧪 |
-| Strix Halo, Krackan Point | Ryzen AI Max 300, Ryzen AI 330 / 350 | ❌ |
-| RDNA 4 - RX 9000 | 9060, 9070 | ❌ |
+| RDNA 3.5 | Ryzen AI 300 (Radeon 800M) | 🧪 |
+| RDNA 4 - RX 9000 | 9060, 9070 | 🧪 |
 | Pre-2013 cards | Southern / Sea Islands | ➖ not enabled |
 
 The whole RX 6000 line works, including the 6400/6500/6600/6700 cards that
@@ -137,8 +153,12 @@ of every block inside it, and the driver has to know each one. A single
 unknown block, such as the security processor or the power manager, stops it
 before the GPU is used at all.
 
-> 🧪 **Strix Point / Gorgon Point** - added recently, never yet run on real
-> hardware. If you have one, reports are genuinely useful.
+On Phoenix (Ryzen 7040, for example the Z1) video encoding works on the 6.18
+graphics core; with the older one it reset the GPU.
+
+> 🧪 **RDNA 4 and RDNA 3.5** (RX 9000, Ryzen AI 300) are new with the 6.18
+> graphics core and not yet tested on real hardware. If you have one, reports
+> are genuinely useful.
 
 ### 🟢 NVIDIA
 
@@ -148,6 +168,13 @@ NVIDIA cards are handled by the **DSM Nvidia Driver Package**, installed
 separately in DSM rather than baked into the kernel. That package ships
 NVIDIA's own proprietary driver, which can't be compiled into a kernel like
 the Intel and AMD drivers are. Install it and your card is picked up there.
+
+The package builds its driver twice: once for Synology's official kernel and
+once against this custom kernel, and it installs the one that matches the
+kernel you boot. Its `nvidia-drm` module (the display part, only loaded if you
+enable it) is built against this kernel's 6.18 graphics core and has to match
+it. So a new custom kernel needs NVIDIA payloads built for it: keep the
+loader and the NVIDIA package up to date together.
 
 > 💡 So: 🔵 Intel and 🔴 AMD → handled by this kernel, nothing to install.
 > 🟢 NVIDIA → install the DSM Nvidia Driver Package.
@@ -171,8 +198,10 @@ modules run against the kernel they were built for. More cores than that
 still work; the kernel just uses that many.
 
 **Unsure? Pick `epyc7002`.** It is Synology's generic x86 image and fits
-almost every self-built machine. With Arc you don't pick at all: it uses the
-build for the platform of the model you chose.
+almost every self-built machine. With Arc or Arx you don't download anything:
+the loader uses the build for the platform of the model you chose. In Arc you
+switch between Synology's official kernel and this one under **Kernel** on the
+Model step; Arx always uses the custom kernel.
 
 **PAS7700** (`epyc7003ntb`) is beta. A real PAS7700 is two controllers in
 one chassis that take over for each other and mirror their write cache over
@@ -185,9 +214,11 @@ the official and the custom kernel afterwards is not supported.
 
 ## ⚡ Thunderbolt / USB4
 
-The driver is built in, and it covers both vendors: Intel controllers up to the
-latest generation, and AMD USB4 through the generic host support every
-compliant controller uses. Nothing to install.
+The driver is Linux 6.18's, the same one arc-modules ships for the official
+kernels, and it covers both vendors: Intel controllers from Thunderbolt 3 to
+Thunderbolt 5 (Maple Ridge and Barlow Ridge cards, the ports of Intel CPUs up
+to Panther Lake), and AMD and other USB4 hosts. PCI hotplug is built in, so
+devices plugged in later show up too. Nothing to install.
 
 🧪 **Treat it as experimental.** The driver loads and finds the controller, but
 on some machines it then times out talking to it. It is not yet clear how much
@@ -197,8 +228,9 @@ on.
 
 What is worth knowing before you plan around it:
 
-- 🔌 **Devices are not authorized automatically.** DSM has no Thunderbolt
-  settings, so anything requiring approval will simply not appear.
+- 🔌 **Devices are accepted automatically.** DSM has no Thunderbolt
+  settings, so the loader approves enclosures and docks you connect after
+  the start, not only the ones the BIOS already connected.
 - 💾 **Enclosures are the realistic use.** A Thunderbolt or USB4 disk enclosure
   is the case most likely to work; docks and displays are not the point here.
 - ➖ **Not a supported feature.** Nobody has validated this across machines. If
@@ -235,8 +267,10 @@ efficient ones. It's automatic - nothing to configure.
 ## ⚠️ Known limits
 
 - 🖥️ **No display output** - transcoding only, by design
-- 🛑 **Nothing past Meteor Lake on Intel** - structural, not fixable
-- ➖ **No NVIDIA in the kernel** - use the DSM Nvidia Driver Package instead
+- 🆕 **The newest GPUs need this kernel** - the official kernel stays on the
+  older 6.5 graphics backport
+- ➖ **No NVIDIA in the kernel** - use the DSM Nvidia Driver Package, kept up
+  to date together with the loader
 - 🔢 **CPU threads as Synology set them** - 8 to 128 depending on the
   platform (see [the table](#-which-build-do-i-download)). More cores still
   work, the kernel just uses that many.
