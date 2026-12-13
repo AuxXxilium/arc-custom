@@ -130,11 +130,12 @@ the build simpler. Use the DSM web interface.
 
 > 💡 **`xe` is new.** Meteor Lake, Arrow Lake, Lunar Lake, Panther Lake,
 > Wildcat Lake and the Arc B-series run on Intel's newer `xe` driver, which
-> the custom kernel brings beside `i915`. On Meteor Lake and Arrow Lake it
-> makes hardware transcoding work, where `i915` did not start the GPU
-> ("iHD_drv_video.so init failed"). The loaders leave the IOMMU on for these
-> GPUs (no `intel_iommu=igfx_off`), because their firmware cannot load
-> without it. `xe` also switches off the picture the BIOS left on screen, so
+> the custom kernel brings beside `i915`. Meteor Lake and Arrow Lake moved to
+> it because `i915` did not start the GPU there ("iHD_drv_video.so init
+> failed"); with `xe` hardware transcoding should work, but this is not yet
+> confirmed on such a machine. The loaders leave the IOMMU on for these GPUs
+> (no `intel_iommu=igfx_off`), which most likely kept their firmware from
+> loading. `xe` also switches off the picture the BIOS left on screen, so
 > there is no colourful noise once DSM loads it. Tested on a Core 3 304
 > (Wildcat Lake); the others are not yet tested on real hardware. Like `i915`
 > here, it is for video and compute, without display output.
