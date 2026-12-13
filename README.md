@@ -101,7 +101,8 @@ official kernel keeps the older 6.5 backport of `i915` and `amdgpu` that Arc's
 modules bring for it: Intel up to Core Ultra 200 (Arrow Lake) and the Arc
 A-series, AMD up to RX 7000 (RDNA 3). Everything newer in the tables below,
 Lunar Lake, Panther Lake, Wildcat Lake, Arc B-series, RX 9000 and Ryzen AI 300,
-runs only on the custom kernel.
+runs only on the custom kernel. Meteor Lake and Arrow Lake run on both, but
+on different drivers: `i915` on the official kernel, `xe` on the custom one.
 
 ### 🚫 What you don't get
 
@@ -119,19 +120,24 @@ the build simpler. Use the DSM web interface.
 |---|---|---|
 | Skylake → Rocket Lake | 6th–11th gen Core | ✅ |
 | Alder Lake / Raptor Lake | 12th–14th gen Core | ✅ |
-| Meteor Lake | Core Ultra series 1 | ✅ |
 | Arc A-series | A310, A380, A580, A750, A770 | ✅ |
-| Arrow Lake | Core Ultra 200S, 200H, 200U | 🧪 |
+| Meteor Lake | Core Ultra series 1 | 🧪 `xe` |
+| Arrow Lake | Core Ultra 200S, 200H, 200U | 🧪 `xe` |
 | Lunar Lake | Core Ultra 200V | 🧪 `xe` |
 | Panther Lake | Core Ultra 300 | 🧪 `xe` |
 | Wildcat Lake | Core Ultra 300, Core 3 304 | ✅ `xe` |
 | Arc B-series | B570, B580 | 🧪 `xe` |
 
-> 💡 **`xe` is new.** Lunar Lake, Panther Lake, Wildcat Lake and the Arc
-> B-series run on Intel's newer `xe` driver, which the custom kernel brings
-> beside `i915`. Tested on a Core 3 304 (Wildcat Lake); the others are not
-> yet tested on real hardware. Like `i915` here, it is for video and compute,
-> without display output.
+> 💡 **`xe` is new.** Meteor Lake, Arrow Lake, Lunar Lake, Panther Lake,
+> Wildcat Lake and the Arc B-series run on Intel's newer `xe` driver, which
+> the custom kernel brings beside `i915`. On Meteor Lake and Arrow Lake it
+> makes hardware transcoding work, where `i915` did not start the GPU
+> ("iHD_drv_video.so init failed"). The loaders leave the IOMMU on for these
+> GPUs (no `intel_iommu=igfx_off`), because their firmware cannot load
+> without it. `xe` also switches off the picture the BIOS left on screen, so
+> there is no colourful noise once DSM loads it. Tested on a Core 3 304
+> (Wildcat Lake); the others are not yet tested on real hardware. Like `i915`
+> here, it is for video and compute, without display output.
 
 ### 🔴 AMD
 
