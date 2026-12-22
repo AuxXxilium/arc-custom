@@ -198,7 +198,6 @@ loader and the NVIDIA package up to date together.
 | AMD embedded board (Ryzen R1000) | `r1000nk` | 7.3, 7.4 | 16 |
 | A model on Synology's `epyc7003` platform | `epyc7003` | 7.4 | 128 |
 | A model on Synology's `icelaked` platform | `icelaked` | 7.4 | 24 |
-| 🧪 PAS7700 (DSM Enterprise 1.0.1) | `epyc7003ntb` | 7.4 | 128 |
 
 The thread count is Synology's own for each platform, so DSM's prebuilt
 modules run against the kernel they were built for. More cores than that
@@ -209,13 +208,6 @@ almost every self-built machine. With Arc or Arx you don't download anything:
 the loader uses the build for the platform of the model you chose. In Arc you
 switch between Synology's official kernel and this one under **Kernel** on the
 Model step; Arx always uses the custom kernel.
-
-**PAS7700** (`epyc7003ntb`) is beta. A real PAS7700 is two controllers in
-one chassis that take over for each other and mirror their write cache over
-an NTB link. Here it runs on one machine, which DSM sees as both controllers:
-the dual pool (Controller A and B) works, but there is no failover and no
-mirrored cache. Choose the kernel before installing DSM - switching between
-the official and the custom kernel afterwards is not supported.
 
 ---
 
@@ -283,7 +275,6 @@ efficient ones. It's automatic - nothing to configure.
   work, the kernel just uses that many.
 - 📁 **NTFS is read-only** - copy from an NTFS disk, but format disks you want
   to write to as exFAT or Btrfs
-- 🧪 **PAS7700** - beta, one machine as both controllers: no failover, no NTB cache mirroring
 - 🧪 **Unofficial** - not from Synology, not supported by them. Back up before
   flashing. Your risk.
 
