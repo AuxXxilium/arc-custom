@@ -18,11 +18,12 @@ Arx always uses the custom kernel.
 
 ### 🖥️ Processor
 
-- ✅ **Intel** - any modern CPU → use `epyc7002`
-- ✅ **AMD** - any modern CPU → use `epyc7002`
+- ✅ **Intel** - any modern CPU with up to 24 threads → use `epyc7002`
+- ✅ **AMD** - any modern CPU with up to 24 threads → use `epyc7002`
+- ✅ **More than 24 threads, Intel or AMD** → use `epyc7003`, it uses up to 128
 - ✅ **Hybrid CPUs** - P-cores and E-cores handled properly, see [below](#-hybrid-cpus-p-cores--e-cores)
-- ⚠️ **Many CPU threads** - each build uses as many as Synology's kernel for
-  that platform: 24 on `epyc7002`, see [the table](#-which-build-do-i-download)
+- ⚠️ **Thread limits** - each build uses as many threads as Synology's kernel for
+  that platform, see [the table](#-which-build-do-i-download)
 
 > 💡 **Don't let the name fool you.** `epyc7002` is **not** AMD-only and has
 > nothing to do with owning an EPYC server. It's Synology's name for their
@@ -213,11 +214,11 @@ loader and the NVIDIA package up to date together.
 
 | Your machine | Build | DSM | CPU threads |
 |---|---|---|---|
-| 🌟 **Anything self-built, Intel or AMD** | **`epyc7002`** | 7.2, 7.3, 7.4 | 24 |
+| 🌟 **Anything self-built up to 24 threads, Intel or AMD** | **`epyc7002`** | 7.2, 7.3, 7.4 | 24 |
+| 🚀 **More than 24 threads, Intel or AMD** (Threadripper, EPYC, Xeon, big Ryzen and Core) | **`epyc7003`** | 7.4 | 128 |
 | Intel Gemini Lake mini-PC | `geminilakenk` | 7.3, 7.4 | 8 |
 | AMD embedded board (Ryzen V1000) | `v1000nk` | 7.3, 7.4 | 16 |
 | AMD embedded board (Ryzen R1000) | `r1000nk` | 7.3, 7.4 | 16 |
-| A model on Synology's `epyc7003` platform | `epyc7003` | 7.4 | 128 |
 | A model on Synology's `icelaked` platform | `icelaked` | 7.4 | 24 |
 
 The thread count is Synology's own for each platform, so DSM's prebuilt
@@ -225,7 +226,9 @@ modules run against the kernel they were built for. More cores than that
 still work; the kernel just uses that many.
 
 **Unsure? Pick `epyc7002`.** It is Synology's generic x86 image and fits
-almost every self-built machine. With Arc or Arx you don't download anything:
+almost every self-built machine. With more than 24 threads, `epyc7003` is the
+one that uses them all, up to 128. Its models (such as the FS6420) need DSM 7.4,
+are still marked beta in the loaders and have no Synology online services. With Arc or Arx you don't download anything:
 the loader uses the build for the platform of the model you chose. In Arc you
 switch between Synology's official kernel and this one under **Kernel** on the
 Model step; Arx always uses the custom kernel.
@@ -314,7 +317,7 @@ crashed, on Ice Lake and newer.
   to date together with the loader
 - 🔢 **CPU threads as Synology set them** - 8 to 128 depending on the
   platform (see [the table](#-which-build-do-i-download)). More cores still
-  work, the kernel just uses that many.
+  work, the kernel just uses that many. For more than 24 threads, use `epyc7003`.
 - 📁 **NTFS is read-only** - copy from an NTFS disk, but format disks you want
   to write to as exFAT or Btrfs
 - 🧪 **Unofficial** - not from Synology, not supported by them. Back up before
