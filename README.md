@@ -279,7 +279,7 @@ efficient ones. It's automatic - nothing to configure.
 ### 🖥️ Which CPUs this applies to
 
 - ✅ **Intel** - 12th gen and newer with E-cores (Alder Lake, Raptor Lake,
-  Core Ultra). Verified on a Core i5-14400.
+  Core Ultra, Core 3 304). Verified on a Core i5-14400 and a Core 3 304.
 - 🧪 **AMD** - Zen 4c parts: Ryzen 3 7440U, Ryzen 5 7445U, Ryzen 5 8540U, and
   the Ryzen AI 300 series.
 - ➖ **Everything else** - CPUs with only one kind of core are completely
