@@ -35,11 +35,13 @@ Arx always uses the custom kernel.
   the newest not all tested yet, see [Intel](#-intel))
 - ✅ **Intel Arc A-series** - A310, A380, A580, A750, A770
 - 🧪 **Intel Arc B-series** - B570, B580
+- ✅ **Shared Intel graphics (SR-IOV)** - for DSM in a virtual machine, see [below](#-shared-intel-graphics-sr-iov)
 - ✅ **AMD Radeon RX 6000** - the full line, 6400 through 6900
 - ✅ **AMD Radeon RX 7000** - 7600 through 7900
 - 🧪 **AMD Radeon RX 9000** - 9060, 9070
 - ✅ **AMD integrated** - Ryzen APUs up to Ryzen 7040 / 8040
 - 🧪 **AMD Ryzen AI 300** (Radeon 800M) - untested
+- 🧪 **Older AMD cards** - Radeon HD 7000 and R9 200 series, FirePro D700
 - ➖ **NVIDIA** - not in this kernel; use the **DSM Nvidia Driver Package** instead
 - ❌ **Monitor output** - transcoding only, see [Graphics](#-graphics)
 
@@ -65,7 +67,8 @@ Arx always uses the custom kernel.
 - ✅ **LSI MegaRAID** - including the SAS cards (megaraid_sas)
 - ✅ **Broadcom / Microsemi** - smartpqi, HP Smart Array (hpsa)
 - ✅ **Adaptec** - aacraid
-- ✅ **Areca, 3ware, Marvell, Intel C600** - arcmsr, 3w-9xxx/3w-sas, mvsas, isci
+- ✅ **Areca, 3ware, Marvell, Intel C600** - arcmsr, 3w-9xxx/3w-sas, mvsas, isci;
+  SATA disks work on these SAS ports too
 - ✅ **USB storage** - including UAS
 
 > 💡 **HBAs in IT mode are the usual pick** for passing disks straight through
@@ -140,6 +143,24 @@ the build simpler. Use the DSM web interface.
 > (Wildcat Lake); the others are not yet tested on real hardware. Like `i915`
 > here, it is for video and compute, without display output.
 
+### 🔀 Shared Intel graphics (SR-IOV)
+
+Does DSM run in a virtual machine, for example on Proxmox? Then the host can
+split its Intel graphics into several shares and give DSM one of them. DSM
+encodes and decodes videos with it, while the host and other machines keep
+theirs. DSM finds its share by itself.
+
+- ✅ **Works with** Alder Lake-N (N95, N100), 12th to 14th gen Core, and Tiger Lake
+  (11th gen in laptops and mini PCs). Tested on an N95; the others use the
+  same driver code but are not yet confirmed on hardware.
+- ➖ **Cannot be shared:** 10th gen and older, and Rocket Lake (11th gen desktop).
+- 🔒 **Custom kernel only.** Synology's official kernel cannot use a share.
+- ⏱️ **Two or more machines converting videos at once** need a longer time slice,
+  set on the host. Without it, conversions fail or the pictures come out
+  damaged. The [wiki](https://xpenology.tech/wiki) has the steps for Proxmox.
+
+Passing the whole graphics unit into the machine works as well.
+
 ### 🔴 AMD
 
 | Generation | Examples | |
@@ -151,7 +172,7 @@ the build simpler. Use the DSM web interface.
 | Integrated Radeon | Ryzen APUs up to Ryzen 7040 / 8040 | ✅ |
 | RDNA 3.5 | Ryzen AI 300 (Radeon 800M) | 🧪 |
 | RDNA 4 - RX 9000 | 9060, 9070 | 🧪 |
-| Pre-2013 cards | Southern / Sea Islands | ➖ not enabled |
+| Southern / Sea Islands | HD 7000, R9 200, FirePro D700 (Mac Pro 2013) | 🧪 custom kernel only |
 
 The whole RX 6000 line works, including the 6400/6500/6600/6700 cards that
 were missing until recently. RX 7000 and newer are handled by asking the card
@@ -260,6 +281,27 @@ efficient ones. It's automatic - nothing to configure.
   the Ryzen AI 300 series.
 - ➖ **Everything else** - CPUs with only one kind of core are completely
   unaffected.
+
+---
+
+## 🔋 Power and CPU speed
+
+- **Intel** - from the 6th generation on, the processor sets its own speed (HWP)
+  where it can, and you choose how economical it is. Measured on an i7-7700 with
+  one busy thread: 26 W without it, 22 W with the balanced setting, 9 W with the
+  most economical one, which also runs slower.
+- **AMD** - Ryzen 5000 and newer, Ryzen 4000 laptop processors and EPYC 7003 and
+  newer do the same (CPPC).
+
+Prefer a classic governor? Choose it in the loader, and this is switched off.
+
+---
+
+## 🧩 Running virtual machines on DSM
+
+An Intel iGPU passed through to a virtual machine now hands over its complete
+video BIOS table. Without it, Windows stopped the Intel driver with Code 43 or
+crashed, on Ice Lake and newer.
 
 ---
 
